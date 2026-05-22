@@ -3,13 +3,11 @@ session_start();
 include '../config/koneksi.php';
 
 if (!isset($_SESSION['id_user'])) { header("location:../login.php"); exit; }
-
-// Pastikan ada ID yang dikirim
 if (!isset($_GET['id'])) { header("location:status-booking.php"); exit; }
 
 $id = mysqli_real_escape_string($conn, $_GET['id']);
 
-// QUERY: Mengambil data booking dan join ke jasa untuk rincian harga
+// Ambil data booking + harga asli dari jasa
 $sql = "SELECT booking.*, jasa_servis.nama_jasa, jasa_servis.harga as harga_asli 
         FROM booking 
         JOIN jasa_servis ON booking.id_jasa = jasa_servis.id_jasa 
@@ -18,46 +16,72 @@ $sql = "SELECT booking.*, jasa_servis.nama_jasa, jasa_servis.harga as harga_asli
 $query = mysqli_query($conn, $sql);
 $data = mysqli_fetch_assoc($query);
 
-// Jika data tidak ditemukan atau status belum di-ACC admin (masih pending)
-if (!$data || $data['status'] == 'pending') {
-    echo "<script>alert('Booking Anda belum disetujui admin atau tidak ditemukan.'); window.location='status-booking.php';</script>";
+if (!$data || $data['status'] == 'rejected') {
+    echo "<script>alert('Data tidak ditemukan.'); window.location='status-booking.php';</script>";
     exit;
 }
 
-// LOGIKA DP 25% (Hanya untuk tampilan instruksi transfer)
-$total_final = $data['total_bayar']; 
+// LOGIKA HARGA BARU:
+$isBookingSlot = (stripos($data['nama_jasa'], 'booking') !== false);
+$harga_asli    = (int)$data['harga_asli'];
+$sudah_dibayar = (int)$data['total_bayar'];
+
+if ($sudah_dibayar > 0) {
+    // Jika sudah pernah bayar (DP), maka sisa pelunasan
+    $total_final = $harga_asli - $sudah_dibayar;
+    $label_bayar = "Pelunasan Sisa Pembayaran";
+} else {
+    // Jika baru pertama kali bayar:
+    if ($isBookingSlot) {
+        $total_final = $harga_asli; // Bayar Lunas 100%
+        $label_bayar = "Pembayaran Lunas (Booking Slot)";
+    } else {
+        $total_final = $harga_asli * 0.25; // Bayar DP 25%
+        $label_bayar = "Pembayaran DP (25%)";
+    }
+}
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pembayaran - DZ GARAGE</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="container" style="max-width: 500px; margin-top: 30px;">
-        <div class="card" style="border-top: 5px solid #2ecc71;">
-            <h3 style="text-align: center;">Konfirmasi Pembayaran</h3>
-            <hr style="opacity: 0.1;">
-
-            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                <p style="margin: 0; color: #666; font-size: 13px;">Total DP (25%) yang harus dibayar:</p>
-                <h2 style="margin: 5px 0; color: #2ecc71;">Rp <?= number_format($total_final, 0, ',', '.') ?></h2>
-                <small style="color: #888;">Metode: <b>Transfer Bank (BCA 1660805024 a/n Dwi Kuncoro)</b></small>
+<body class="bg-[#0f172a] text-slate-100 min-h-screen">
+    <div class="flex items-center justify-center min-h-screen px-4 py-8">
+        <div class="w-full max-w-md bg-[#1e293b] p-8 rounded-2xl shadow-2xl border-t-4 border-[#2ecc71]">
+            <h3 class="text-xl font-bold text-center mb-1">Konfirmasi Pembayaran</h3>
+            <p class="text-center text-xs text-slate-400 mb-6 font-mono">ID: <?= $data['id_booking'] ?></p>
+            
+            <div class="bg-[#111827] p-5 rounded-xl border border-slate-700 mb-6 text-center">
+                <p class="text-xs text-slate-400 uppercase tracking-widest"><?= $label_bayar ?></p>
+                <h2 class="text-3xl font-extrabold text-[#2ecc71] mt-2 mb-2">
+                    Rp <?= number_format($total_final, 0, ',', '.') ?>
+                </h2>
+                <div class="border-t border-slate-800 pt-3 text-left mt-2">
+                    <span class="text-xs text-slate-500">Transfer ke Bank BCA:</span>
+                    <span class="text-lg font-bold text-[#f1c40f] block">166 080 5024</span>
+                    <span class="text-xs text-slate-400">a/n Dwi Kuncoro</span>
+                </div>
             </div>
 
-            <form action="proses-pembayaran.php" method="POST" enctype="multipart/form-data">
+            <form action="proses-pembayaran.php" method="POST" enctype="multipart/form-data" class="space-y-4">
                 <input type="hidden" name="id_booking" value="<?= $data['id_booking'] ?>">
-                
                 <input type="hidden" name="total_bayar" value="<?= $total_final ?>">
 
-                <label style="display: block; margin-bottom: 8px; font-weight: bold;">Upload Bukti Transfer:</label>
-                <input type="file" name="bukti_bayar" required style="width: 100%; margin-bottom: 20px;">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Upload Bukti Transfer:</label>
+                    <input type="file" name="bukti_bayar" required 
+                           class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:bg-[#334155] file:text-white bg-[#0f172a] p-2 border border-slate-700 rounded-xl cursor-pointer">
+                </div>
 
-                <button type="submit" name="upload" class="btn" style="background: #2ecc71; color: white; width: 100%; padding: 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">
+                <button type="submit" name="upload" 
+                        class="w-full bg-[#2ecc71] hover:bg-[#27ae60] text-white py-3 rounded-xl font-bold transition">
                     Kirim Bukti Pembayaran
                 </button>
-                <a href="status-booking.php" style="display: block; text-align: center; margin-top: 15px; color: #888; text-decoration: none; font-size: 14px;">Batal</a>
             </form>
         </div>
     </div>

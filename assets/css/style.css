@@ -1,66 +1,31 @@
+/* --- DZ GARAGE STYLESHEET (CLEAN & MINIMALIS) --- */
+
 /* Import Font */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
 :root {
-    --primary: #e67e22; /* Warna Orange Bengkel */
-    --dark: #1a1a1a;    /* Hitam Elegan */
-    --light: #f8f9fa;
+    --primary: #f1c40f;   /* Kuning Emas Khas DZ Garage */
+    --accent: #3498db;    /* Biru Bold / Verified */
+    --dark: #1a1a1a;      /* Hitam Elegan */
+    --slate: #1e293b;     /* Slate / Background Navy Card */
+    --light: #0f172a;     /* Background Utama Dark Mode */
     --white: #ffffff;
 }
 
 * {
-    margin: 0; padding: 0; box-sizing: border-box;
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box;
     font-family: 'Poppins', sans-serif;
 }
 
 body {
     background-color: var(--light);
-    color: var(--dark);
+    color: #f8fafc;
     line-height: 1.6;
 }
 
-/* Navbar */
-nav {
-    background: var(--dark);
-    padding: 15px 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: white;
-}
-
-/* Container */
-.container {
-    width: 90%;
-    max-width: 1200px;
-    margin: 20px auto;
-}
-
-/* Card Efek Mewah */
-.card {
-    background: var(--white);
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-    margin-bottom: 20px;
-}
-
-/* Input & Form */
-input, textarea, select {
-    width: 100%;
-    padding: 12px;
-    margin: 10px 0;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-input:focus {
-    border-color: var(--primary);
-    outline: none;
-}
-
-/* Tombol */
+/* Custom Base Button Utilities (Sisa komponen native pembantu) */
 .btn {
     padding: 12px 25px;
     border-radius: 8px;
@@ -69,36 +34,35 @@ input:focus {
     font-weight: 600;
     text-decoration: none;
     display: inline-block;
-    transition: 0.3s;
+    transition: all 0.3s ease;
 }
 
-.btn-primary {
-    background: var(--primary);
-    color: white;
+/* Gaya Tag ID & Lingkar Antrean Khusus Bengkel */
+.id-tag {
+    background: #334155;
+    color: #f1c40f;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-weight: bold;
 }
 
-.btn-primary:hover {
-    background: #d35400;
-    transform: translateY(-2px);
+.antrean-circle {
+    width: 35px;
+    height: 35px;
+    background: #f1c40f;
+    color: #1a1a1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
 }
 
-/* Tabel Modern */
-table {
+/* Custom Wrapper untuk Tabel Responsif Global */
+.table-responsive {
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-    background: white;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-th, td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #eee;
-}
-
-th {
-    background: var(--dark);
-    color: white;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    display: block;
 }

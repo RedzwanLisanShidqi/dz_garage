@@ -8,14 +8,15 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] != "admin") {
     exit; 
 }
 
-$id = $_GET['id'];
+$id = mysqli_real_escape_string($conn, $_GET['id']);
 
-// Query JOIN lengkap untuk mendapatkan data user, jasa, dan booking
-$query = mysqli_query($conn, "SELECT booking.*, jasa_servis.nama_jasa, jasa_servis.harga as harga_paket, users.nama, users.no_wa 
+// Pastikan query mengambil semua kolom dengan *
+$query = mysqli_query($conn, "SELECT booking.*, jasa_servis.nama_jasa, jasa_servis.harga as harga_paket, users.nama 
                               FROM booking 
                               JOIN jasa_servis ON booking.id_jasa = jasa_servis.id_jasa 
                               JOIN users ON booking.id_user = users.id_user 
-                              WHERE id_booking = '$id'");
+                              WHERE booking.id_booking = '$id'");
+
 $data = mysqli_fetch_assoc($query);
 
 if (!$data) {
@@ -23,71 +24,97 @@ if (!$data) {
     exit;
 }
 
-// Logika penyesuaian total tampilan (Jika total_bayar 0, ambil dari harga paket)
+// Logika tampilan total pembayaran
 $total_tampil = ($data['total_bayar'] > 0) ? $data['total_bayar'] : $data['harga_paket'];
+
+// Cek apakah ada nomor antrean, jika tidak tampilkan '-'
+$no_antrean = (!empty($data['no_antrean'])) ? $data['no_antrean'] : '-';
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Admin - Detail Booking Pelanggan</title>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Detail Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .badge-status {
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 12px;
-            color: #fff;
-            background: #2ecc71; /* Admin menggunakan aksen hijau */
-        }
+        .badge { padding: 4px 12px; border-radius: 6px; color: white !important; font-size: 11px; text-transform: uppercase; font-weight: bold; }
+        .status-pending { background: #64748b; }
+        .status-verified { background: #3498db; }
+        .status-menunggu_verifikasi { background: #8b5cf6; }
+        .status-lunas { background: #10b981; }
+        .status-rejected { background: #e74c3c; }
     </style>
 </head>
-<body>
-    <div class="container" style="max-width: 500px; margin-top: 50px;">
-        <div class="card" style="border-top: 5px solid #2ecc71; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-            <h3 style="text-align: center; margin-bottom: 5px;">Detail Booking Pelanggan</h3>
-            <p style="text-align: center; color: #888; font-size: 13px; margin-top: 0;">Panel Manajemen DZ GARAGE</p>
-            <hr style="opacity: 0.1; margin: 15px 0;">
+<body class="bg-[#0f172a] text-slate-100 min-h-screen flex items-center justify-center p-4">
+    
+    <div class="max-w-md w-full bg-[#1e293b] p-8 rounded-2xl shadow-2xl border-t-4 border-[#f1c40f]">
+        
+        <h2 class="text-center font-bold text-2xl mb-1 text-[#f1c40f]">Detail Booking</h2>
+        <p class="text-center text-slate-400 text-xs mb-6 tracking-widest">DZ GARAGE ADMIN PANEL</p>
+        
+        <div class="text-center bg-[#0f172a] p-6 rounded-xl mb-6 border border-slate-700/50 shadow-inner">
+            <p class="text-[10px] text-slate-400 uppercase tracking-widest mb-1">Nomor Antrean</p>
             
-            <div style="text-align: center; margin-bottom: 20px;">
-                <small style="color: #888; text-transform: uppercase; letter-spacing: 1px;">Nomor Antrean Hari Ini</small>
-                <h1 style="font-size: 60px; color: #2ecc71; margin: 5px 0;">#<?= $data['no_antrean'] ?></h1>
-            </div>
-
-            <table style="width: 100%; font-size: 14px; line-height: 2.2;">
-                <tr><td style="color: #666;">ID Booking</td><td>: <b><?= $data['id_booking'] ?></b></td></tr>
-                <tr><td style="color: #666;">Tanggal Booking</td><td>: <?= date('d M Y', strtotime($data['tgl_booking'])) ?></td></tr>
-                <tr><td style="color: #666;">Nama Pelanggan</td><td>: <b><?= $data['nama'] ?></b></td></tr>
-                <tr><td style="color: #666;">No. WhatsApp</td><td>: <?= $data['no_wa'] ?></td></tr>
-                <tr><td style="color: #666;">Unit Motor</td><td>: <?= $data['nama_motor'] ?></td></tr>
-                <tr><td style="color: #666;">Layanan Servis</td><td>: <span style="color: #e67e22; font-weight: bold;"><?= $data['nama_jasa'] ?></span></td></tr>
-                <tr>
-                    <td style="color: #666;">Total Pembayaran</td>
-                    <td>: <b style="font-size: 18px; color: #27ae60;">Rp <?= number_format($total_tampil, 0, ',', '.') ?></b></td>
-                </tr>
-                <tr>
-                    <td style="color: #666;">Status Saat Ini</td>
-                    <td>: <span class="badge-status"><?= strtoupper($data['status']) ?></span></td>
-                </tr>
-            </table>
-
-            <?php if($data['bukti_bayar']) : ?>
-                <div style="margin-top: 20px; padding: 10px; background: #f9f9f9; border-radius: 8px; border: 1px dashed #ccc;">
-                    <p style="margin-bottom: 10px; font-weight: bold; font-size: 13px;">Bukti Pembayaran Pelanggan:</p>
-                    <a href="../assets/img/<?= $data['bukti_bayar'] ?>" target="_blank">
-                        <img src="../assets/img/<?= $data['bukti_bayar'] ?>" style="width: 100%; border-radius: 5px; border: 1px solid #ddd; display: block;">
-                    </a>
-                    <p style="font-size: 11px; color: #888; text-align: center; margin-top: 5px;">*Klik gambar untuk memperbesar</p>
-                </div>
+            <?php if($no_antrean == '-') : ?>
+                <h1 class="text-6xl font-black text-slate-600">-</h1>
+            <?php else : ?>
+                <h1 class="text-6xl font-black text-[#f1c40f]">#<?= $no_antrean ?></h1>
             <?php endif; ?>
+        </div>
 
-            <div style="margin-top: 25px; display: flex; gap: 10px;">
-                <a href="manajemen-booking.php" class="btn" style="background: #333; color: white; flex: 1; text-align: center; text-decoration: none; padding: 12px; border-radius: 5px; font-weight: bold;">Kembali</a>
-                
-                <a href="https://wa.me/<?= preg_replace('/^0/', '62', $data['no_wa']); ?>" target="_blank" class="btn" style="background: #25d366; color: white; flex: 1; text-align: center; text-decoration: none; padding: 12px; border-radius: 5px; font-weight: bold;">Hubungi WA</a>
+        <div class="space-y-4 text-sm text-slate-300">
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-2 gap-4">
+                <span class="text-slate-500 shrink-0">ID Booking</span>
+                <span class="font-bold text-slate-100 text-right"><?= $data['id_booking'] ?></span>
+            </div>
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-2 gap-4">
+                <span class="text-slate-500 shrink-0">Tanggal</span>
+                <span class="font-bold text-slate-100 text-right"><?= date('d M Y', strtotime($data['tgl_booking'])) ?></span>
+            </div>
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-2 gap-4">
+                <span class="text-slate-500 shrink-0">Pelanggan</span>
+                <span class="font-bold text-slate-100 text-right"><?= strtoupper($data['nama']) ?></span>
+            </div>
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-2 gap-4">
+                <span class="text-slate-500 shrink-0">Unit Motor</span>
+                <span class="font-bold text-slate-100 text-right"><?= $data['nama_motor'] ?></span>
+            </div>
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-2 gap-4">
+                <span class="text-slate-500 shrink-0">Layanan</span>
+                <span class="font-bold text-[#3498db] text-right leading-snug"><?= $data['nama_jasa'] ?></span>
+            </div>
+            <div class="flex justify-between items-start border-b border-slate-700/50 pb-2 gap-4">
+                <span class="text-slate-500 shrink-0">Total Bayar</span>
+                <span class="font-bold text-emerald-400 text-lg text-right">Rp <?= number_format($total_tampil, 0, ',', '.') ?></span>
+            </div>
+            <div class="flex justify-between items-center pt-1 gap-4">
+                <span class="text-slate-500 shrink-0">Status</span>
+                <span class="badge status-<?= $data['status'] ?> text-right"><?= str_replace('_', ' ', $data['status']) ?></span>
             </div>
         </div>
+
+        <?php if($data['bukti_bayar']) : ?>
+            <div class="mt-6 p-4 bg-[#0f172a] rounded-xl border border-dashed border-slate-600">
+                <p class="font-bold text-xs mb-2 text-slate-400">Bukti Transfer:</p>
+                <a href="../assets/img/<?= $data['bukti_bayar'] ?>" target="_blank">
+                    <img src="../assets/img/<?= $data['bukti_bayar'] ?>" class="w-full rounded-lg shadow-sm border border-slate-700/50 hover:opacity-80 transition duration-200">
+                </a>
+            </div>
+        <?php endif; ?>
+
+        <?php if($data['status'] == 'menunggu_verifikasi') : ?>
+            <a href="konfirmasi-lunas.php?id=<?= $data['id_booking'] ?>" 
+               class="block w-full bg-[#10b981] text-white text-center py-4 rounded-xl font-bold mt-6 hover:bg-[#059669] transition duration-200 shadow-lg"
+               onclick="return confirm('Konfirmasi bahwa pembayaran sudah valid dan lunas?')">
+               ✅ VERIFIKASI SEKARANG
+            </a>
+        <?php endif; ?>
+
+        <a href="manajemen-booking.php" class="block text-center text-slate-400 text-sm mt-8 font-bold hover:text-white transition duration-200">
+            &larr; Kembali ke Daftar
+        </a>
     </div>
 </body>
 </html>

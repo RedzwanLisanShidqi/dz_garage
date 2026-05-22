@@ -3,7 +3,7 @@ session_start();
 include '../config/koneksi.php';
 
 // Proteksi halaman
-if ($_SESSION['role'] != "pelanggan") { 
+if (!isset($_SESSION['role']) || $_SESSION['role'] != "pelanggan") { 
     header("location:../login.php"); 
     exit;
 }
@@ -14,7 +14,6 @@ $query = mysqli_query($conn, "SELECT * FROM jasa_servis WHERE id_jasa = '$id_jas
 $data = mysqli_fetch_assoc($query);
 
 // Tentukan apakah ini "Jasa Booking Saja"
-// Sesuaikan teks 'Jasa Booking Saja' dengan nama yang ada di database kamu
 $isJasaBooking = (strpos(strtolower($data['nama_jasa']), 'booking') !== false);
 ?>
 <!DOCTYPE html>
@@ -23,71 +22,89 @@ $isJasaBooking = (strpos(strtolower($data['nama_jasa']), 'booking') !== false);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking - DZ GARAGE</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../assets/css/style.css">
+    
+    <style>
+        /* CSS untuk memaksa ikon kalender menjadi putih */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) hue-rotate(180deg) brightness(1.5);
+            cursor: pointer;
+        }
+    </style>
 </head>
-<body>
-    <nav>
-        <h2>DZ <span style="color: var(--primary);">GARAGE</span></h2>
-        
-        <div>
-            <span>Halo, <strong><?= $_SESSION['nama']; ?></strong></span>
-            <a href="index.php" class="btn btn-primary" style="margin-left:10px; background: #e67e22;">
-                Kembali
+<body class="bg-[#0f172a] text-slate-100 min-h-screen flex flex-col">
+
+    <nav class="flex flex-col sm:flex-row justify-between items-center p-4 bg-[#1a1a1a] text-white gap-3 sm:gap-0" style="border-bottom: 3px solid #f1c40f;">
+        <h2 class="text-xl font-bold tracking-wide text-center sm:text-left">
+            DZ <span style="color: var(--primary, #3498db);">GARAGE</span> <span class="text-[#f1c40f] text-sm sm:text-base block sm:inline-block">USER</span>
+        </h2>
+        <div class="flex items-center gap-3 justify-center">
+            <span class="text-sm">Halo, <strong class="text-[#f1c40f]"><?= $_SESSION['nama']; ?></strong></span>
+            <a href="index.php" class="bg-[#e67e22] hover:bg-[#d35400] text-white px-4 py-1.5 rounded text-xs sm:text-sm font-semibold transition duration-200 shadow-md">
+                &larr; Kembali
             </a>
         </div>
     </nav>
 
-    <div class="container" style="max-width: 600px; margin-top: 30px;">
-        <div class="card">
-            <h3 style="margin-bottom: 0;">Form Booking Servis</h3>
-            <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Isi detail kendaraan Anda untuk memesan antrean.</p>
-            <hr>
+    <div class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-xl bg-[#1e293b] p-6 sm:p-8 rounded-2xl shadow-2xl border border-slate-700/50">
             
-            <form action="proses-booking.php" method="POST" style="margin-top: 20px;">
+            <div class="mb-5">
+                <h3 class="text-xl font-bold text-[#f1c40f] tracking-wide">Form Booking Servis</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Isi detail kendaraan Anda untuk memesan antrean.</p>
+            </div>
+            
+            <hr class="border-slate-700 mb-6">
+            
+            <form action="proses-booking.php" method="POST" class="space-y-5">
                 <input type="hidden" name="id_jasa" value="<?= $id_jasa; ?>">
                 
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Layanan:</label>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-2">Layanan yang Dipilih:</label>
                     <input type="text" value="<?= $data['nama_jasa']; ?>" disabled 
-                           style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9; cursor: not-allowed;">
+                           class="w-full bg-[#111827] text-slate-400 font-medium p-3 border border-slate-700 rounded-xl cursor-not-allowed text-sm">
                 </div>
 
-                <div style="margin-bottom: 20px; padding: 15px; background: #fffde7; border-left: 5px solid #f1c40f; border-radius: 8px;">
-                    <p style="margin: 0; font-size: 14px; color: #333;">
-                        <strong>Estimasi Pembayaran:</strong><br>
-                        Harga Layanan: Rp <?= number_format($data['harga'], 0, ',', '.'); ?><br>
+                <div class="p-4 bg-[#1e261f] border-l-4 <?php echo $isJasaBooking ? 'border-[#e67e22]' : 'border-[#2ecc71;]'; ?> rounded-xl shadow-inner">
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <strong class="text-slate-200 text-sm block mb-1">📋 Estimasi Transaksi:</strong>
+                        Harga Asli Layanan: <span class="text-white font-semibold">Rp <?= number_format($data['harga'], 0, ',', '.'); ?></span><br>
+                        
                         <?php if ($isJasaBooking): ?>
-                            <span style="color: #d35400; font-weight: bold;">Jenis: Jasa Booking Saja (Wajib Bayar Lunas)</span><br>
-                            <span style="font-size: 18px; color: var(--primary);">Total Bayar: Rp <?= number_format($data['harga'], 0, ',', '.'); ?></span>
+                            <span class="text-[#e67e22] font-bold text-xs inline-block mt-1">Kategori: Booking Slot Saja (Wajib Lunas)</span>
+                            <span class="text-lg font-extrabold text-[#f1c40f] block mt-2">Total Bayar: Rp <?= number_format($data['harga'], 0, ',', '.'); ?></span>
                         <?php else: ?>
-                            <span style="color: #27ae60; font-weight: bold;">Jenis: Servis Rutin (DP 25% Terlebih Dahulu)</span><br>
-                            <span style="font-size: 18px; color: var(--primary);">Total DP: Rp <?= number_format($data['harga'] * 0.25, 0, ',', '.'); ?></span>
+                            <span class="text-[#2ecc71] font-bold text-xs inline-block mt-1">Kategori: Paket Jasa Servis (DP 25%)</span>
+                            <span class="text-lg font-extrabold text-[#f1c40f] block mt-2">Total Uang Muka: Rp <?= number_format($data['harga'] * 0.25, 0, ',', '.'); ?></span>
                         <?php endif; ?>
                     </p>
                 </div>
                 
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Tipe / Nama Motor:</label>
-                    <input type="text" name="nama_motor" class="form-control" 
-                           placeholder="Contoh: Honda Vario 150" required 
-                           style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-2">Unit / Tipe Motor Anda:</label>
+                    <input type="text" name="nama_motor" 
+                           placeholder="Contoh: Honda Vario 150 CBS / Yamaha NMAX 2023" required 
+                           class="w-full bg-[#0f172a] text-white p-3 border border-slate-700 rounded-xl focus:border-[#f1c40f] focus:ring-1 focus:ring-[#f1c40f] outline-none transition text-sm">
                 </div>
 
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Tanggal Rencana Datang:</label>
-                    <input type="date" name="tgl_booking" class="form-control" 
-                           min="<?= date('Y-m-d'); ?>" required 
-                           style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-2">Tanggal Rencana Datang:</label>
+                    <input type="date" name="tgl_booking" min="<?= date('Y-m-d'); ?>" required 
+                           class="w-full bg-[#0f172a] text-white p-3 border border-slate-700 rounded-xl focus:border-[#f1c40f] focus:ring-1 focus:ring-[#f1c40f] outline-none transition text-sm">
                 </div>
 
-                <button type="submit" name="submit_booking" class="btn btn-primary" 
-                        style="width: 100%; padding: 12px; font-size: 16px; font-weight: bold; margin-top: 10px;">
-                    Ajukan Booking
-                </button>
-                
-                <a href="index.php" style="display: block; text-align: center; margin-top: 15px; color: #e67e22; text-decoration: none; font-weight: bold;">
-                    &larr; Batal dan Kembali
-                </a>
+                <div class="pt-2">
+                    <button type="submit" name="submit_booking" 
+                            class="w-full bg-[#3498db] hover:bg-[#2980b9] text-white py-3 px-6 rounded-xl font-bold tracking-wide transition duration-200 shadow-md">
+                        Ajukan Booking Ke Admin
+                    </button>
+                    
+                    <a href="index.php" class="block text-center text-sm font-semibold text-[#e67e22] hover:text-[#d35400] mt-4 transition duration-150">
+                        &larr; Batalkan Pendaftaran
+                    </a>
+                </div>
             </form>
         </div>
     </div>

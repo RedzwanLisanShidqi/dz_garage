@@ -37,13 +37,14 @@ if (isset($_POST['upload'])) {
     $namaFileBaru = "bukti-" . $id_booking . "-" . time() . "." . $ekstensiFile;
 
     // 5. Pindahkan file ke folder assets/img
-    // Sesuaikan path ini dengan folder tempat kamu menyimpan gambar
     if (move_uploaded_file($tmp_name, '../assets/img/' . $namaFileBaru)) {
         
-        // 6. Update database: simpan nama file dan ubah status
+        // 6. Update database: simpan bukti bayar, ubah status, triggger notif admin
         $sql = "UPDATE booking SET 
                 bukti_bayar = '$namaFileBaru', 
-                status = 'menunggu_verifikasi' 
+                status = 'menunggu_verifikasi',
+                notif_admin = 1,
+                notif_user = 1 
                 WHERE id_booking = '$id_booking'";
 
         if (mysqli_query($conn, $sql)) {
