@@ -2,16 +2,11 @@
 session_start();
 include '../config/koneksi.php';
 
-// Proteksi halaman agar hanya admin yang bisa masuk
 if (!isset($_SESSION['role']) || $_SESSION['role'] != "admin") { 
     header("location:../login.php"); 
     exit;
 }
 
-// =========================================================================
-// QUERY NOTIFIKASI ADMIN AWAL (Saat halaman pertama kali dimuat)
-// =========================================================================
-// Hitung data booking baru (notif_admin = 1)
 $query_notif = mysqli_query($conn, "SELECT 
     SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
     SUM(CASE WHEN status = 'menunggu_verifikasi' THEN 1 ELSE 0 END) as verifikasi,
@@ -27,7 +22,6 @@ include 'header.php';
 ?>
 
     <?php 
-    // Memanggil navbar universal yang sudah rapi
     include 'navbar.php'; 
     ?>
 

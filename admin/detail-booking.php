@@ -104,14 +104,6 @@ $no_antrean = (!empty($data['no_antrean'])) ? $data['no_antrean'] : '-';
             </div>
         <?php endif; ?>
 
-        <?php if($data['status'] == 'menunggu_verifikasi') : ?>
-            <a href="konfirmasi-lunas.php?id=<?= $data['id_booking'] ?>" 
-               class="block w-full bg-[#10b981] text-white text-center py-4 rounded-xl font-bold mt-6 hover:bg-[#059669] transition duration-200 shadow-lg"
-               onclick="return confirm('Konfirmasi bahwa pembayaran sudah valid dan lunas?')">
-               ✅ VERIFIKASI SEKARANG
-            </a>
-        <?php endif; ?>
-
         <a href="manajemen-booking.php" class="block text-center text-slate-400 text-sm mt-8 font-bold hover:text-white transition duration-200">
             &larr; Kembali ke Daftar
         </a>

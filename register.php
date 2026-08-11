@@ -57,6 +57,9 @@
                 Login di sini
             </a>
         </p>
+            <a href="halaman-utama.php" class="w-full text-center inline-block text-[#f1c40f] hover:text-[#d4af37] font-bold no-underline transition duration-200">
+                kembali ke halaman utama
+            </a>
     </div>
 
 </body>

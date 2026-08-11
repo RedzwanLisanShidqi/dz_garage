@@ -39,20 +39,17 @@ if (isset($_POST['submit'])) {
                      VALUES ('$id_booking', '$id_user', '$id_jasa', '$nama_motor', '$tgl_booking', '$no_baru', 'pending')";
 
     if (mysqli_query($koneksi, $query_simpan)) {
-        // Jika berhasil, tampilkan alert dan arahkan ke halaman riwayat atau index
         echo "<script>
                 alert('Berhasil Booking! Nomor Antrean Anda adalah #$no_baru');
                 window.location.href='index.php'; 
               </script>";
     } else {
-        // Jika gagal, tampilkan pesan error
         echo "<script>
                 alert('Gagal Booking: " . mysqli_error($koneksi) . "');
                 window.history.back();
               </script>";
     }
 } else {
-    // Jika file ini diakses tanpa submit form, balikkan ke halaman sebelumnya
     header("location:index.php");
     exit;
 }

@@ -52,9 +52,20 @@ if ($sudah_dibayar > 0) {
 </head>
 <body class="bg-[#0f172a] text-slate-100 min-h-screen">
     <div class="flex items-center justify-center min-h-screen px-4 py-8">
-        <div class="w-full max-w-md bg-[#1e293b] p-8 rounded-2xl shadow-2xl border-t-4 border-[#2ecc71]">
-            <h3 class="text-xl font-bold text-center mb-1">Konfirmasi Pembayaran</h3>
-            <p class="text-center text-xs text-slate-400 mb-6 font-mono">ID: <?= $data['id_booking'] ?></p>
+        
+        <!-- Tambah class 'relative' di card utama agar posisi tombol Kembali bisa presisi -->
+        <div class="w-full max-w-md bg-[#1e293b] p-8 rounded-2xl shadow-2xl border-t-4 border-[#2ecc71] relative">
+            
+            <!-- TOMBOL KEMBALI POJOK KANAN ATAS -->
+            <a href="status-booking.php" class="absolute top-6 right-6 text-xs font-semibold bg-[#334155] hover:bg-[#475569] text-slate-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3 h-3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                Kembali
+            </a>
+
+            <h3 class="text-xl font-bold text-left mb-1 mt-2">Form Pembayaran</h3>
+            <p class="text-left text-xs text-slate-400 mb-6 font-mono">ID: <?= $data['id_booking'] ?></p>
             
             <div class="bg-[#111827] p-5 rounded-xl border border-slate-700 mb-6 text-center">
                 <p class="text-xs text-slate-400 uppercase tracking-widest"><?= $label_bayar ?></p>
@@ -73,7 +84,7 @@ if ($sudah_dibayar > 0) {
                 <input type="hidden" name="total_bayar" value="<?= $total_final ?>">
 
                 <div>
-                    <label class="block text-sm font-semibold mb-2">Upload Bukti Transfer:</label>
+                    <label class="block text-sm font-semibold mb-2">Upload Bukti Pembayaran:</label>
                     <input type="file" name="bukti_bayar" required 
                            class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:bg-[#334155] file:text-white bg-[#0f172a] p-2 border border-slate-700 rounded-xl cursor-pointer">
                 </div>
@@ -84,6 +95,7 @@ if ($sudah_dibayar > 0) {
                 </button>
             </form>
         </div>
+
     </div>
 </body>
 </html>

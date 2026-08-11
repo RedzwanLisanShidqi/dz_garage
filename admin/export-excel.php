@@ -2,20 +2,17 @@
 session_start();
 include '../config/koneksi.php';
 
-// Cek akses admin
 if (!isset($_SESSION['role']) || $_SESSION['role'] != "admin") {
     exit("Akses ditolak.");
 }
 
 if (isset($_GET['bulan'])) {
-    $bulan = $_GET['bulan']; // Format: YYYY-MM
+    $bulan = $_GET['bulan']; 
     $nama_bulan = $_GET['nama'];
 
-    // Header untuk memaksa download file excel
     header("Content-type: application/vnd-ms-excel");
     header("Content-Disposition: attachment; filename=Laporan_DZ_Garage_$nama_bulan.xls");
 
-    // Query data lunas pada bulan tersebut
     $sql = "SELECT booking.*, jasa_servis.nama_jasa, users.nama 
             FROM booking 
             JOIN jasa_servis ON booking.id_jasa = jasa_servis.id_jasa 

@@ -4,7 +4,7 @@ include '../config/koneksi.php';
 
 if (isset($_POST['upload'])) {
     $id_booking  = mysqli_real_escape_string($conn, $_POST['id_booking']);
-    $bayar_baru  = (int)$_POST['total_bayar']; // Nilai input hidden (DP atau Sisa)
+    $bayar_baru  = (int)$_POST['total_bayar']; 
     
     $direktori = "../assets/img/";
     if (!is_dir($direktori)) { mkdir($direktori, 0755, true); }
@@ -20,10 +20,6 @@ if (isset($_POST['upload'])) {
     if (in_array($file_ekstensi, $ekstensi_izin)) {
         if (move_uploaded_file($file_tmp, $target_file)) {
             
-            // LOGIKA PENTING: total_bayar = total_bayar + $bayar_baru
-            // Jadi DP + Pelunasan akan terakumulasi di database
-            // FIX: notif_admin diset 1 agar pop-up di admin langsung menyala
-            // notif_user diset 1 agar user tidak memancing notif untuk dirinya sendiri
             $query = "UPDATE booking SET 
                       bukti_bayar = '$nama_baru', 
                       total_bayar = total_bayar + '$bayar_baru', 

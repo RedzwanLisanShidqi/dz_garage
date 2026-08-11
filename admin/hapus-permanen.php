@@ -10,7 +10,6 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] != "admin") {
 if (isset($_GET['id'])) {
     $id = mysqli_real_escape_string($conn, $_GET['id']);
 
-    // Logika keamanan: hanya hapus yang sudah lunas atau ditolak
     $query = mysqli_query($conn, "DELETE FROM booking WHERE id_booking = '$id' AND (status = 'lunas' OR status = 'rejected')");
 
     if ($query) {

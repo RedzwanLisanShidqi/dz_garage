@@ -100,10 +100,6 @@ $isJasaBooking = (strpos(strtolower($data['nama_jasa']), 'booking') !== false);
                             class="w-full bg-[#3498db] hover:bg-[#2980b9] text-white py-3 px-6 rounded-xl font-bold tracking-wide transition duration-200 shadow-md">
                         Ajukan Booking Ke Admin
                     </button>
-                    
-                    <a href="index.php" class="block text-center text-sm font-semibold text-[#e67e22] hover:text-[#d35400] mt-4 transition duration-150">
-                        &larr; Batalkan Pendaftaran
-                    </a>
                 </div>
             </form>
         </div>

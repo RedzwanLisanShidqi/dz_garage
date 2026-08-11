@@ -2,10 +2,8 @@
 session_start();
 header('Content-Type: application/json');
 
-// 1. KONEKSI (Opsional, buat jaga-jaga kalau mau ambil nama user)
 include '../config/koneksi.php'; 
 
-// 2. AMBIL INPUT DARI USER
 $json = file_get_contents('php://input');
 $data_input = json_decode($json, true);
 $pesan_user = isset($data_input['pesan']) ? strtolower(trim($data_input['pesan'])) : '';
@@ -15,8 +13,6 @@ if (empty($pesan_user)) {
     exit;
 }
 
-// 3. DEFINISI KAMUS PERTANYAAN & JAWABAN (Custom NLP)
-// Kamu bisa tambah sebanyak mungkin di sini
 $kamus = [
     'halo' => 'Halo brader! Selamat datang di DZ Garage. Ada yang bisa gue bantu soal motor lo?',
     'hi' => 'Hi Masbro! Mau servis atau cuma mau tanya-tanya harga nih?',
@@ -33,20 +29,18 @@ $kamus = [
     'estimasi' => 'full servis 1 jam, ganti oli saja 15 menit, servis CVT saja 15 menit (di luar waktu jika ada pergantian part)',
     'vespa' => 'mohon maaf kami belum menyediakan jasa servis untuk motor tersebut',
     'manual' => 'mohon maaf kami belum menyediakan jasa servis untuk jenis motor tersebut',
+    'terima kasih' => 'sama sama, ada yang ingin di tanyakan lagi ?',
 ];
 
-// 4. PROSES PENCARIAN JAWABAN (Logika NLP Sederhana)
 $jawaban_ai = "";
 
-// Cek apakah ada kata kunci dari kamus yang muncul di pesan user
 foreach ($kamus as $keyword => $response) {
     if (strpos($pesan_user, $keyword) !== false) {
         $jawaban_ai = $response;
-        break; // Berhenti kalau sudah ketemu jawaban pertama yang cocok
+        break; 
     }
 }
 
-// 5. JAWABAN JIKA TIDAK DITEMUKAN (Fallback)
 if (empty($jawaban_ai)) {
     $jawaban_ai = "Aduh brader, gue kurang paham maksud lo. Coba tanya soal 'harga', 'lokasi', atau 'cara booking' ya!";
 }

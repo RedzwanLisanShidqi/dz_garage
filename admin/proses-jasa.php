@@ -2,9 +2,10 @@
 include '../config/koneksi.php';
 
 if (isset($_POST['simpan'])) {
-    $nama  = $_POST['nama_jasa'];
-    $ket   = $_POST['keterangan'];
-    $harga = $_POST['harga'];
+    // DISINI KITA TAMBAHKAN FUNGSINYA BIAR COCOK SAMA LAPORAN, BRADER!
+    $nama  = mysqli_real_escape_string($conn, $_POST['nama_jasa']);
+    $ket   = mysqli_real_escape_string($conn, $_POST['keterangan']);
+    $harga = mysqli_real_escape_string($conn, $_POST['harga']);
 
     $query = "INSERT INTO jasa_servis (nama_jasa, keterangan_paket, harga) VALUES ('$nama', '$ket', '$harga')";
     

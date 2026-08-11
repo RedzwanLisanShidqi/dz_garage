@@ -6,7 +6,6 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] != "admin") {
     header("location:../login.php"); exit;
 }
 
-// Ubah tangkapan jadi POST agar bisa nyelipin alasan penolakan
 if (isset($_POST['id_booking'])) {
     $id = mysqli_real_escape_string($conn, $_POST['id_booking']);
     $alasan = mysqli_real_escape_string($conn, $_POST['alasan']);
@@ -18,7 +17,6 @@ if (isset($_POST['id_booking'])) {
         unlink("../assets/img/" . $data['bukti_bayar']);
     }
 
-    // Set ke 'rejected' (Sesuai request) dan kasih alasan
     $query = "UPDATE booking SET 
               status = 'rejected', 
               alasan_tolak = '$alasan',

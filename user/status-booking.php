@@ -3,7 +3,8 @@ session_start();
 include '../config/koneksi.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] != "pelanggan") { 
-    header("location:../login.php"); exit;
+    header("location:../login.php"); 
+    exit;
 }
 
 $id_user = $_SESSION['id_user'];
@@ -36,7 +37,7 @@ $query = mysqli_query($conn, $sql);
 </head>
 <body class="bg-[#0f172a] text-slate-100 min-h-screen">
 
-    <?php include 'navbar.php'; ?>
+    <?php include 'navbar-user.php'; ?>
 
     <div class="max-w-7xl mx-auto px-4 py-6 sm:py-10">
         
@@ -70,10 +71,12 @@ $query = mysqli_query($conn, $sql);
                                 <td class="p-4">
                                     <span class="font-semibold text-slate-200"><?= date('d M Y', strtotime($row['tgl_booking'])); ?></span>
                                 </td>
+                                
                                 <td class="p-4">
                                     <div class="font-bold text-slate-100"><?= htmlspecialchars($row['nama_motor']); ?></div>
                                     <div class="text-xs text-[#3498db] mt-0.5"><?= htmlspecialchars($row['nama_jasa']); ?></div>
                                 </td>
+                                
                                 <td class="p-4">
                                     <?php if($dibayar > 0) : ?>
                                         <span class="text-[#10b981] font-bold text-xs block">DP Masuk: Rp <?= number_format($dibayar, 0, ',', '.'); ?></span>
@@ -91,6 +94,7 @@ $query = mysqli_query($conn, $sql);
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
+                                
                                 <td class="p-4 text-center">
                                     <?php 
                                         if($s == 'pending' || $s == '') echo '<span class="badge bg-pending">Menunggu Konfirmasi</span>';
@@ -100,14 +104,13 @@ $query = mysqli_query($conn, $sql);
                                         elseif($s == 'lunas') echo '<span class="badge bg-lunas">Pembayaran Terverifikasi</span>';
                                     ?>
                                 </td>
+                                
                                 <td class="p-4 text-center">
                                     <div class="flex gap-1.5 justify-center items-center flex-wrap">
                                         <?php if($s == 'lunas') : ?>
                                             <a href="detail-booking-user.php?id=<?= $row['id_booking']; ?>" class="btn-sm bg-[#3498db] hover:bg-[#2980b9] text-white">Detail Antrean</a>
                                         <?php elseif($s == 'verified') : ?>
                                             <a href="pembayaran.php?id=<?= $row['id_booking']; ?>" class="btn-sm bg-[#10b981] hover:bg-emerald-600 text-white shadow-sm">💳 Bayar DP</a>
-                                        <?php elseif($s == 'rejected') : ?>
-                                            <a href="hapus-riwayat.php?id=<?= $row['id_booking']; ?>" class="btn-sm bg-slate-600 hover:bg-slate-500 text-white" onclick="return confirm('Hapus riwayat penolakan ini?')">🗑️ Hapus</a>
                                         <?php else : ?>
                                             <span class="text-[11px] text-slate-500 italic font-medium">-</span>
                                         <?php endif; ?>

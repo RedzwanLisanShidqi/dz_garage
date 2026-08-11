@@ -7,7 +7,6 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] != "admin") {
     exit;
 }
 
-// QUERY: Mengambil data booking beserta harga asli jasa untuk perhitungan sisa
 $sql = "SELECT booking.*, jasa_servis.nama_jasa, jasa_servis.harga as harga_asli, users.nama 
         FROM booking 
         JOIN jasa_servis ON booking.id_jasa = jasa_servis.id_jasa 
@@ -106,14 +105,14 @@ include 'navbar.php';
                         </td>
                         <td class="p-4">
                             <div class="flex gap-1.5 justify-center items-center flex-wrap">
-                                <a href="detail-booking.php?id=<?= $row['id_booking']; ?>" class="bg-[#fbbf24] hover:bg-[#f59e0b] text-slate-900 p-2 rounded-md font-bold transition text-xs" title="Detail Booking">ℹ️</a>
+                                <a href="detail-booking.php?id=<?= $row['id_booking']; ?>" class="bg-[#fbbf24] hover:bg-[#f59e0b] text-slate-900 p-2 rounded-md font-bold transition text-xs" title="Detail Booking">DETAIL BOOKING</a>
                                 
                                 <?php if($s == 'pending' || $s == '') : ?>
                                     <a href="acc-booking.php?id=<?= $row['id_booking']; ?>" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md text-xs font-bold transition shadow-sm">ACC</a>
                                     <button onclick="tolakBooking('<?= $row['id_booking']; ?>')" class="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-md text-xs font-bold transition shadow-sm">TOLAK</button>
                                 
                                 <?php elseif($s == 'menunggu_verifikasi') : ?>
-                                    <a href="acc-bayar.php?id=<?= $row['id_booking']; ?>" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-md text-xs font-bold transition shadow-sm">VERIFIKASI</a>
+                                    <a href="acc-bayar.php?id=<?= $row['id_booking']; ?>" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-md text-xs font-bold transition shadow-sm">ACC</a>
                                     <button onclick="tolakBayar('<?= $row['id_booking']; ?>')" class="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-md text-xs font-bold transition shadow-sm">TOLAK</button>
                                 
                                 <?php elseif($s == 'lunas' || $s == 'rejected') : ?>
@@ -154,7 +153,7 @@ function tolakBooking(id) {
 }
 
 function tolakBayar(id) {
-    var alasan = prompt("Masukkan alasan menolak bukti transfer:");
+    var alasan = prompt("Masukkan alasan penolakan bukti pembayaran:");
     if (alasan != null && alasan != "") {
         document.getElementById('id-booking-form2').value = id;
         document.getElementById('alasan-form2').value = alasan;

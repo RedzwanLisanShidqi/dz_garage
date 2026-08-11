@@ -10,7 +10,6 @@ if (isset($_POST['id_booking'])) {
     $id = mysqli_real_escape_string($conn, $_POST['id_booking']);
     $alasan = mysqli_real_escape_string($conn, $_POST['alasan']);
 
-    // Set status 'rejected', simpan alasan, notif user nyala
     $query = "UPDATE booking SET 
               status = 'rejected', 
               alasan_tolak = '$alasan',

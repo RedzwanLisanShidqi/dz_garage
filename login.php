@@ -129,6 +129,8 @@
             Belum punya akun pelanggan? <br>
             <a href="register.php" style="color: var(--primary); text-decoration: none; font-weight: 600; transition: color 0.2s;" onmouseover="this.style.color='#d4af37'" onmouseout="this.style.color='var(--primary)'">Daftar Sekarang</a>
         </p>
+         <a href="halaman-utama.php" style="color: var(--primary); text-decoration: none; font-weight: 600; transition: color 0.2s;" onmouseover="this.style.color='#d4af37'" onmouseout="this.style.color='var(--primary)'">  kembali ke halaman utama</a>
+          
     </div>
 </body>
 </html>

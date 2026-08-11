@@ -28,9 +28,6 @@ if ($id_user_nav) {
     </a>
     <div class="flex items-center gap-3">
         <span class="text-sm">Halo, <strong class="text-[#f1c40f]"><?= htmlspecialchars($_SESSION['nama'] ?? 'Pelanggan'); ?></strong></span>
-        
-        <a href="status-booking.php" class="relative inline-flex items-center bg-[#334155] hover:bg-[#475569] text-white px-4 py-1.5 rounded text-xs font-semibold transition duration-200">
-            Status Booking
             <span id="notif-dot-container">
                 <?php if ($notif_user_nav > 0) : ?>
                     <div class="absolute -top-1 -right-1 flex h-3 w-3">

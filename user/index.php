@@ -2,7 +2,6 @@
 session_start();
 include '../config/koneksi.php';
 
-// Proteksi halaman agar hanya pelanggan yang bisa masuk
 if (!isset($_SESSION['role']) || $_SESSION['role'] != "pelanggan") { 
     header("location:../login.php"); 
     exit;

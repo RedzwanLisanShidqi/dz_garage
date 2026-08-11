@@ -31,48 +31,21 @@ include 'navbar.php';
             <a href="index.php" class="bg-[#334155] hover:bg-[#475569] text-white px-4 py-2 rounded-lg text-sm font-bold transition duration-200 no-underline">
                 &larr; Kembali
             </a>
-            <button onclick="document.getElementById('formJasa').classList.remove('hidden')" class="bg-[#3498db] hover:bg-[#2980b9] text-white px-4 py-2 rounded-lg text-sm font-bold transition duration-200">
+            <!-- SEKARANG MENJADI LINK KE HALAMAN BARU -->
+            <a href="tambah-jasa-servis.php" class="bg-[#3498db] hover:bg-[#2980b9] text-white px-4 py-2 rounded-lg text-sm font-bold transition duration-200 no-underline">
                 + Tambah Jasa
-            </button>
+            </a>
         </div>
     </div>
 
-    <div id="formJasa" class="hidden bg-[#1e293b] p-6 rounded-xl shadow-xl border-l-4 border-[#f1c40f] mb-8">
-        <h4 class="text-lg font-bold text-[#f1c40f] mb-4">Tambah Paket Jasa Baru</h4>
-        <form action="proses-jasa.php" method="POST" class="space-y-4">
-            <div>
-                <label class="block text-sm font-semibold text-slate-300 mb-1">Nama Paket :</label>
-                <input type="text" name="nama_jasa" placeholder="Contoh: Servis Ringan" required class="w-full bg-[#0f172a] text-white border border-slate-700 focus:border-[#f1c40f] outline-none p-3 rounded-lg text-sm">
-            </div>
-            
-            <div>
-                <label class="block text-sm font-semibold text-slate-300 mb-1">Keterangan Layanan :</label>
-                <textarea name="keterangan" placeholder="Contoh: Ganti Oli, Bersihkan Karburator" rows="3" required class="w-full bg-[#0f172a] text-white border border-slate-700 focus:border-[#f1c40f] outline-none p-3 rounded-lg text-sm"></textarea>
-            </div>
-            
-            <div>
-                <label class="block text-sm font-semibold text-slate-300 mb-1">Harga (Rp) :</label>
-                <input type="number" name="harga" placeholder="Harga Jasa" required class="w-full bg-[#0f172a] text-white border border-slate-700 focus:border-[#f1c40f] outline-none p-3 rounded-lg text-sm">
-            </div>
-            
-            <div class="flex items-center gap-2 pt-2">
-                <button type="submit" name="simpan" class="bg-[#f1c40f] hover:bg-[#d4af37] text-[#1a1a1a] px-4 py-2 rounded-lg text-sm font-bold transition duration-200">
-                    Simpan Jasa
-                </button>
-                <button type="button" onclick="document.getElementById('formJasa').classList.add('hidden')" class="bg-[#334155] hover:bg-[#475569] text-white px-4 py-2 rounded-lg text-sm font-bold transition duration-200">
-                    Batal
-                </button>
-            </div>
-        </form>
-    </div>
-
+    <!-- Sisi tabel data jasa servis -->
     <div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-[#1a1a1a] border-b border-slate-700 text-[#f1c40f] text-sm font-bold">
                         <th class="p-4 text-center w-16">NO</th>
-                        <th class="p-4">NAMAJASA</th>
+                        <th class="p-4">NAMA JASA</th>
                         <th class="p-4">KETERANGAN PAKET</th>
                         <th class="p-4">HARGA</th>
                         <th class="p-4 text-center w-44">AKSI</th>
